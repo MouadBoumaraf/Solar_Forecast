@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local cache and editor files
+.cache/
+.vscode/
+.idea/
+
+# Secrets
+.env

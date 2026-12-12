@@ -4,7 +4,7 @@ from datetime import date as Date, datetime, timezone
 from fastapi import FastAPI, HTTPException, Query
 from Forecasting.open_meteo_client import WeatherAPIError
 from Forecasting.solar_energy_predictor import SolarEnergyPredictor
-
+from fastapi.middleware.cors import CORSMiddleware
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -14,7 +14,12 @@ app = FastAPI(
     description="Predict daily solar energy production in Hagenberg.",
     version="1.0.0",
 )
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5500", "http://127.0.0.1:5500"],
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
 predictor = SolarEnergyPredictor()
 def parse_date(date_text: str) -> Date:
     try:

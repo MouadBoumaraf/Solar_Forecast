@@ -256,6 +256,7 @@ h2 { font-size: 1.35rem; }
 .bubble {
   max-width: 92%;
   margin: 0;
+  white-space: pre-line;
   padding: 12px 14px;
   border-radius: 16px;
   line-height: 1.45;
