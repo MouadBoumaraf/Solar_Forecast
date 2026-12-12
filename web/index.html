@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hagenberg solar forecast</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,640&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <section class="forecast" aria-label="Forecast">
+      <header class="forecast-head">
+        <div>
+          <p class="eyebrow" id="site-label"></p>
+          <h1>Daily production</h1>
+        </div>
+        <p class="sample">Sample data</p>
+      </header>
+
+      <article class="hero" aria-live="polite">
+        <p class="hero-kicker" id="hero-kicker"></p>
+        <p class="hero-value">
+          <span id="hero-kwh"></span>
+          <span class="unit">kWh</span>
+        </p>
+        <p class="hero-compare" id="hero-compare"></p>
+      </article>
+
+      <section class="chart-block" aria-labelledby="chart-title">
+        <div class="section-row">
+          <h2 id="chart-title">Next 7 days</h2>
+          <p class="section-note">Click a day</p>
+        </div>
+        <div class="chart" id="chart"></div>
+      </section>
+
+      <section class="settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">System</h2>
+        <dl id="settings"></dl>
+      </section>
+    </section>
+
+    <aside class="chat" aria-label="Forecast assistant">
+      <header class="chat-head">
+        <div>
+          <p class="eyebrow light">Assistant</p>
+          <h2>Ask about this forecast</h2>
+        </div>
+        <p class="status">Not connected</p>
+      </header>
+      <div class="suggestions" id="suggestions"></div>
+      <div class="transcript" id="transcript" aria-live="polite"></div>
+      <form class="composer" id="composer">
+        <label class="sr-only" for="message">Message</label>
+        <input
+          id="message"
+          name="message"
+          type="text"
+          placeholder="Ask about a day, the inputs, or the model"
+          autocomplete="off"
+          required
+        />
+        <button type="submit">Send</button>
+      </form>
+    </aside>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
