@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from chat import ask
+from chat import MODEL, ask
 
 app = FastAPI(title="Solar assistant")
 
@@ -29,7 +29,7 @@ class ChatRequest(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "model": MODEL}
 
 
 @app.post("/chat")
