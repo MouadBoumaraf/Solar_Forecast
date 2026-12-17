@@ -3,16 +3,16 @@
 Summary: The problems met during the project and how they were solved, especially the date understanding of the assistant.
 Last updated: 2026-12-16
 
-## Data problems
+## What problems occurred with the data?
 
 - Different timestamp formats: the PVGIS and Open-Meteo files use different formats. Solution: convert all timestamps to UTC datetimes before joining the data.
 - Zero output in daylight: some PVGIS records show no output when the sun was above 3° elevation. Solution: treat those days as invalid and remove them. This removed 266 days, about 3.8%.
 
-## Misreading the Forecast.Solar comparison
+## Why can the Forecast.Solar comparison be misread?
 
 The API can show the difference between the model and Forecast.Solar. This is a comparison of two forecasts, not of accuracy, because neither one is a measurement. The README states this so the difference is not read as an error.
 
-## The assistant did not understand dates
+## What was the problem with the assistant's date understanding, and how was it solved?
 
 Problem: the assistant sometimes failed on phrases such as "after tomorrow", "in 3 days" or slang such as "after tmr". The first version let the small model (llama3.2:3b) choose the date itself, using a date table in the prompt.
 
@@ -27,7 +27,7 @@ Two further problems were found:
 - When asked to rewrite "what data were you trained on", the model answered the question instead. The test still passed because it only checked the days, but on the website the question would have been treated as a forecast question. Solution: a message is a forecast question only if the rules find a day, and a rewrite that is much longer than the original is ignored.
 - The model dropped the word "sat" when rewriting "whats sat gonna be like". Solution: the rules understand short weekday names (mon, tue, wed, thu, fri, sat). "sun" is not included because it often means the sun.
 
-## Lessons
+## What lessons were learned?
 
 - Small language models are weak at date arithmetic. Let code do exact work and let the model handle only the language.
 - Measure with a scored test list instead of trying a few messages by hand. The first approach looked reasonable but scored 6 of 17.

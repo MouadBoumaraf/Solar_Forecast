@@ -7,7 +7,7 @@ Last updated: 2026-12-16
 
 The evaluation measures how well a model predicts the daily photovoltaic (PV) energy production in kWh/day from weather data.
 
-The target comes from PVGIS-SARAH3. It is the simulated energy production of a hypothetical 5 kWp PV installation at FH Upper Austria, Hagenberg. The installation assumptions are:
+The target comes from PVGIS-SARAH3. The target is the simulated energy production of a hypothetical 5 kWp PV installation at FH Upper Austria, Hagenberg. The installation assumptions are:
 
 - Installed capacity: 5 kWp
 - Panel orientation: south-facing
@@ -30,11 +30,11 @@ The persistence baseline assumes that today's energy production will be the same
 
 ## What is the seasonal average baseline?
 
-The seasonal average baseline uses a 15-day smoothed historical average for the same calendar day. It provides a seasonal reference based on previous years.
+The seasonal average baseline uses a 15-day smoothed historical average for the same calendar day. The seasonal average baseline provides a seasonal reference based on previous years.
 
 ## What is the cloud rule baseline?
 
-The cloud rule baseline estimates the expected production under clear-sky conditions and reduces it according to cloud cover. It was the best-performing baseline.
+The cloud rule baseline estimates the expected production under clear-sky conditions and reduces it according to cloud cover. The cloud rule was the best-performing baseline.
 
 <!-- TODO (author): how is the clear-sky production estimated? -->
 
@@ -83,11 +83,11 @@ The target comes from PVGIS-SARAH3 and represents modelled production for the as
 
 ### Validation period and the 2023 holdout
 
-The 2022 results are validation results that were used for model selection. The 2023 holdout has not been evaluated yet. It should stay separate from model selection and be evaluated after the modelling and preprocessing decisions are final.
+The 2022 results are validation results that were used for model selection. The 2023 holdout has not been evaluated yet. The holdout should stay separate from model selection and be evaluated after the modelling and preprocessing decisions are final.
 
 ## What is the Forecast.Solar comparison?
 
-The application can retrieve an additional estimate from Forecast.Solar. It shows the Forecast.Solar estimate and the absolute difference between that estimate and the model's prediction.
+The application can retrieve an additional estimate from Forecast.Solar. The application shows the Forecast.Solar estimate and the absolute difference between that estimate and the model's prediction.
 
 This is a comparison between two forecasts, not a measurement of model accuracy. To measure accuracy, predictions must be compared with an appropriate reference target. In this project the reference target is the PVGIS-simulated daily energy production.
 

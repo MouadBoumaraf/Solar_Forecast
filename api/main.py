@@ -1,13 +1,20 @@
-
 import logging
-from datetime import date as Date, datetime, timezone
+from datetime import date as Date, datetime
+from threading import Lock
+from time import monotonic
+from zoneinfo import ZoneInfo
+
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+
 from Forecasting.open_meteo_client import WeatherAPIError
 from Forecasting.solar_energy_predictor import SolarEnergyPredictor
-from fastapi.middleware.cors import CORSMiddleware
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+TIMEZONE = ZoneInfo("Europe/Vienna")
+CACHE_TTL = 600  # seconds (10 minutes)
 
 app = FastAPI(
     title="Solar Energy Forecast API",
@@ -20,76 +27,51 @@ app.add_middleware(
     allow_methods=["GET"],
     allow_headers=["*"],
 )
+
+
 predictor = SolarEnergyPredictor()
-def parse_date(date_text: str) -> Date:
-    try:
-        requested_date = datetime.strptime(
-            date_text, "%Y-%m-%d"
-        ).date() #YYYY-MM-DD format
-        if requested_date.isoformat() != date_text:
-            raise ValueError()
-        return requested_date
-    except ValueError:
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid date format.Use YYYY-MM-DD."
-        )
-def validate_future_date(requested_date: Date):#Check if the date is old
-    today = datetime.now(timezone.utc).date()
-    if requested_date <= today:
-        raise HTTPException(
-            status_code=400,
-            detail="Please select a future date. Past dates and today are not supported."
-        )
+
+forecast_cache = {
+    "date": None,
+    "created_at": 0.0,
+    "result": None,
+}
+forecast_cache_lock = Lock()
+
+
+def today_local():
+    return datetime.now(TIMEZONE).date()
+
+
 def get_forecast_data() -> dict:
-    try:
-        return predictor.predict_next_days(days=7)
-    except WeatherAPIError as exc:
-        logger.exception("Weather request failed")
-        raise HTTPException(
-            status_code=502,
-            detail="Could not retrieve weather forecast data."
-        ) from exc
+    today = today_local()
 
-def find_forecast(result: dict, requested_date: Date) -> dict:
-    date_text = requested_date.isoformat()
-    selected = next(
-        (
-            forecast
-            for forecast in result["forecasts"]
-            if forecast["date"] == date_text
-        ),
-        None,
-    )
-    if selected is None:
-        available_dates = [
-            forecast["date"]
-            for forecast in result["forecasts"]
-        ]
-        raise HTTPException(
-            status_code=400,
-            detail={
-                "message": "Date is outside the available forecast range.",
-                "available_dates": available_dates,
-            },
-        )
-    return selected
+    with forecast_cache_lock:
+        cached_result = forecast_cache["result"]
 
-def build_response(result: dict, selected: dict) -> dict:
-    return {
-        "model": result["model"],
-        "unit": result["unit"],
-        "date": selected["date"],
-        "predicted_energy_kwh": selected["predicted_energy_kwh"],
-        "comparison_source": result.get("comparison_source"),
-        "comparison_status": result.get("comparison_status"),
-        "forecast_solar_energy_kwh": selected.get(
-            "forecast_solar_energy_kwh"
-        ),
-        "difference_kwh": selected.get("difference_kwh"),
-    }
+        # Return the cached predictions while they are still valid
+        if (
+            cached_result is not None
+            and forecast_cache["date"] == today
+            and monotonic() - forecast_cache["created_at"] < CACHE_TTL
+        ):
+            return cached_result
 
-# Health endpoint
+        try:
+            result = predictor.predict_next_days(days=7)
+        except WeatherAPIError as exc:
+            logger.exception("Weather request failed")
+            raise HTTPException(
+                status_code=502,
+                detail="Could not retrieve weather forecast data.",
+            ) from exc
+
+        forecast_cache["date"] = today
+        forecast_cache["created_at"] = monotonic()
+        forecast_cache["result"] = result
+        return result
+
+
 @app.get("/health")
 def health():
     return {
@@ -98,16 +80,54 @@ def health():
     }
 
 
-# Main forecast endpoint
-@app.get("/forecast")
-def get_forecast(
-    date: str = Query(
-        ...,
-        description="Date format: YYYY-MM-DD"
-    )
-):
-    requested_date = parse_date(date)
-    validate_future_date(requested_date)
+@app.get("/forecasts")
+def get_forecasts(days: int = Query(7, ge=1, le=7)):
     result = get_forecast_data()
-    selected = find_forecast(result, requested_date)
-    return build_response(result, selected)
+
+    return {
+        "model": result["model"],
+        "unit": result["unit"],
+        "comparison_source": result.get("comparison_source"),
+        "comparison_status": result.get("comparison_status"),
+        "forecasts": result["forecasts"][:days],
+    }
+
+
+def parse_date(date_text: str) -> Date:
+    try:
+        requested_date = datetime.strptime(date_text, "%Y-%m-%d").date()
+        if requested_date.isoformat() != date_text:  # rejects 2026-1-5
+            raise ValueError()
+        return requested_date
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD.")
+
+
+# Old address, kept so that code written for it still works. New code should use /forecasts.
+@app.get("/forecast", deprecated=True)
+def get_forecast(date: str = Query(..., description="Date in YYYY-MM-DD format")):
+    requested_date = parse_date(date)
+    result = get_forecast_data()
+
+    selected = next(
+        (f for f in result["forecasts"] if f["date"] == requested_date.isoformat()),
+        None,
+    )
+    if selected is None:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "message": "Date is outside the available forecast range.",
+                "available_dates": [f["date"] for f in result["forecasts"]],
+            },
+        )
+    return {
+        "model": result["model"],
+        "unit": result["unit"],
+        "date": selected["date"],
+        "predicted_energy_kwh": selected["predicted_energy_kwh"],
+        "comparison_source": result.get("comparison_source"),
+        "comparison_status": result.get("comparison_status"),
+        "forecast_solar_energy_kwh": selected.get("forecast_solar_energy_kwh"),
+        "difference_kwh": selected.get("difference_kwh"),
+    }

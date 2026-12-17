@@ -1,9 +1,9 @@
 # Data
 
-Summary: Where the data comes from, what the 13 model inputs are, and how the data was cleaned.
+Summary: Where the data comes from, what the target is, and what the 13 daily model inputs are.
 Last updated: 2026-12-16
 
-## Data sources
+## Which data sources are used?
 
 - PVGIS-SARAH3: hourly modelled PV output. It is used to calculate the target.
 - Open-Meteo ERA5: historical hourly weather. It is used as model input for training.
@@ -12,11 +12,11 @@ Last updated: 2026-12-16
 
 The historical dataset covers 2005 to 2023. It has 6,939 calendar days before quality filtering.
 
-## Target
+## What is the target?
 
 The target is the daily energy production in kWh per day. It is calculated from the hourly PVGIS power output.
 
-## The 13 daily input features
+## What are the 13 daily input features?
 
 | Feature | Meaning |
 |---|---|
@@ -31,5 +31,7 @@ The target is the daily energy production in kWh per day. It is calculated from 
 | global_tilted_irradiance | Solar radiation on the tilted panel surface |
 | doy_sin, doy_cos | Day of the year as sine and cosine, so the model sees the annual cycle |
 
-Temperature, humidity, cloud cover and wind are daily averages of the hourly values. The radiation features are daily sums, converted from Wh/m² to kWh/m².
+How the hourly values are turned into these daily values, and how invalid days are removed, is described in data_preparation.md.
+
+<!-- TODO (author): which years are used for training, validation and test? how many days are left after cleaning? -->
 

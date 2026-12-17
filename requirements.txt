@@ -1,5 +1,5 @@
 fastapi
-uvicorn
+uvicorn[standard]
 pandas
 numpy
 scikit-learn
@@ -8,3 +8,8 @@ openmeteo-requests
 requests-cache
 retry-requests
 requests
+pvlib
+matplotlib
+ollama
+pytest
+httpx

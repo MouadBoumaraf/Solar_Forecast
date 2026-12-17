@@ -91,56 +91,48 @@ function selectedDay() {
 }
 
 function firstLabel() {
+  if (!isLive) return "Today"; // sample data
   // The API only forecasts from tomorrow onwards.
-  return isLive ? "Tomorrow" : "Today";
+  const first = forecast.days[0].date;
+  return first === isoDate(1) ? "Tomorrow" : formatShort(first);
 }
 
 // If your API returns different field names, change them here (one place).
-function toDay(date, data) {
+function toDay(entry) {
   return {
-    date,
-    predicted_energy_kwh: data.predicted_energy_kwh,
-    forecast_solar_energy_kwh: data.forecast_solar_energy_kwh ?? null,
+    date: entry.date,
+    predicted_energy_kwh: entry.predicted_energy_kwh,
+    forecast_solar_energy_kwh: entry.forecast_solar_energy_kwh ?? null,
   };
-}
-
-async function fetchDay(date) {
-  const res = await fetch(`${FORECAST_API}/forecast?date=${date}`);
-  if (!res.ok) throw new Error(`${date}: HTTP ${res.status}`);
-  const day = toDay(date, await res.json());
-  if (typeof day.predicted_energy_kwh !== "number") throw new Error(`${date}: no predicted value`);
-  return day;
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function loadForecast() {
-  const dates = Array.from({ length: 7 }, (_, i) => isoDate(i + 1));
-  const byDate = {};
+// One request for all 7 days.
+async function fetchForecasts() {
+  const res = await fetch(`${FORECAST_API}/forecasts?days=7`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  const days = (data.forecasts || []).map(toDay);
+  if (days.length === 0 || days.some((d) => typeof d.predicted_energy_kwh !== "number")) {
+    throw new Error("unexpected response");
+  }
+  return days;
+}
 
-  // First try all days at once, then retry any that failed, one at a time.
-  const first = await Promise.allSettled(dates.map(fetchDay));
-  first.forEach((r, i) => {
-    if (r.status === "fulfilled") byDate[dates[i]] = r.value;
-    else console.warn("Forecast request failed:", r.reason.message);
-  });
-  for (const date of dates) {
-    for (let attempt = 0; attempt < 2 && !byDate[date]; attempt++) {
-      await wait(800);
-      try {
-        byDate[date] = await fetchDay(date);
-      } catch (err) {
-        console.warn("Retry failed:", err.message);
-      }
+async function loadForecast() {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      forecast.days = await fetchForecasts();
+      selectedIndex = 0;
+      isLive = true;
+      return true;
+    } catch (err) {
+      console.warn("Forecast request failed:", err.message);
+      if (attempt < 2) await wait(800 * (attempt + 1));
     }
   }
-
-  const days = dates.map((d) => byDate[d]).filter(Boolean);
-  if (days.length === 0) return false;
-  forecast.days = days;
-  selectedIndex = 0;
-  isLive = true;
-  return true;
+  return false;
 }
 
 async function checkAssistant() {

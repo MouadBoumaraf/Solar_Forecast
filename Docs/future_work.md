@@ -64,11 +64,11 @@ These approaches must be compared with the existing models on the same data and 
 
 A new model should be checked on these questions:
 
-1. Does it improve MAE and RMSE?
+1. Does the new model improve MAE and RMSE?
 2. Is the improvement consistent across the seasons?
-3. Does it perform well on both cloudy and clear days?
+3. Does the new model perform well on both cloudy and clear days?
 4. Does the accuracy drop at longer forecast horizons?
-5. Does it generalize to previously unseen dates?
+5. Does the new model generalize to previously unseen dates?
 
 ## Planned improvements to the application and the assistant (not done yet)
 
