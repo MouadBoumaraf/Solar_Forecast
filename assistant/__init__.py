@@ -1,0 +1,1 @@
+"""Solar Forecast assistant package."""

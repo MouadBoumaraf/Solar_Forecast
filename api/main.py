@@ -1,126 +1,96 @@
 import logging
 from datetime import date as Date, datetime
-from threading import Lock
-from time import monotonic
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from Forecasting.open_meteo_client import WeatherAPIError
 from Forecasting.solar_energy_predictor import SolarEnergyPredictor
+from assistant.api import router as assistant_router
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-TIMEZONE = ZoneInfo("Europe/Vienna")
-CACHE_TTL = 600  # seconds (10 minutes)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+WEB_DIR = PROJECT_ROOT / "web"
+VIENNA = ZoneInfo("Europe/Vienna")
 
 app = FastAPI(
-    title="Solar Energy Forecast API",
-    description="Predict daily solar energy production in Hagenberg.",
-    version="1.0.0",
+    title="Solar Forecast API",
+    description="Solar energy forecasting and project assistant.",
+    version="1.1.0",
 )
+
+# The frontend is served by this same application. Keep these origins only
+# for local development when the frontend is opened from a separate server.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5500", "http://127.0.0.1:5500"],
-    allow_methods=["GET"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
-
 
 predictor = SolarEnergyPredictor()
 
-forecast_cache = {
-    "date": None,
-    "created_at": 0.0,
-    "result": None,
-}
-forecast_cache_lock = Lock()
-
-
-def today_local():
-    return datetime.now(TIMEZONE).date()
-
-
-def get_forecast_data() -> dict:
-    today = today_local()
-
-    with forecast_cache_lock:
-        cached_result = forecast_cache["result"]
-
-        # Return the cached predictions while they are still valid
-        if (
-            cached_result is not None
-            and forecast_cache["date"] == today
-            and monotonic() - forecast_cache["created_at"] < CACHE_TTL
-        ):
-            return cached_result
-
-        try:
-            result = predictor.predict_next_days(days=7)
-        except WeatherAPIError as exc:
-            logger.exception("Weather request failed")
-            raise HTTPException(
-                status_code=502,
-                detail="Could not retrieve weather forecast data.",
-            ) from exc
-
-        forecast_cache["date"] = today
-        forecast_cache["created_at"] = monotonic()
-        forecast_cache["result"] = result
-        return result
-
-
-@app.get("/health")
-def health():
-    return {
-        "status": "ok",
-        "model": predictor.model_name,
-    }
-
-
-@app.get("/forecasts")
-def get_forecasts(days: int = Query(7, ge=1, le=7)):
-    result = get_forecast_data()
-
-    return {
-        "model": result["model"],
-        "unit": result["unit"],
-        "comparison_source": result.get("comparison_source"),
-        "comparison_status": result.get("comparison_status"),
-        "forecasts": result["forecasts"][:days],
-    }
+# Mount the assistant endpoints under /assistant.
+app.include_router(assistant_router)
 
 
 def parse_date(date_text: str) -> Date:
     try:
         requested_date = datetime.strptime(date_text, "%Y-%m-%d").date()
-        if requested_date.isoformat() != date_text:  # rejects 2026-1-5
-            raise ValueError()
+        if requested_date.isoformat() != date_text:
+            raise ValueError
         return requested_date
-    except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD.")
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid date format. Use YYYY-MM-DD.",
+        ) from exc
 
 
-# Old address, kept so that code written for it still works. New code should use /forecasts.
-@app.get("/forecast", deprecated=True)
-def get_forecast(date: str = Query(..., description="Date in YYYY-MM-DD format")):
-    requested_date = parse_date(date)
-    result = get_forecast_data()
+def validate_future_date(requested_date: Date) -> None:
+    today = datetime.now(VIENNA).date()
+    if requested_date <= today:
+        raise HTTPException(
+            status_code=400,
+            detail="Please select a future date. Past dates and today are not supported.",
+        )
 
+
+def get_forecast_data(days: int = 7) -> dict:
+    try:
+        return predictor.predict_next_days(days=days)
+    except WeatherAPIError as exc:
+        logger.exception("Weather request failed")
+        raise HTTPException(
+            status_code=502,
+            detail="Could not retrieve weather forecast data.",
+        ) from exc
+
+
+def find_forecast(result: dict, requested_date: Date) -> dict:
+    date_text = requested_date.isoformat()
     selected = next(
-        (f for f in result["forecasts"] if f["date"] == requested_date.isoformat()),
+        (item for item in result["forecasts"] if item["date"] == date_text),
         None,
     )
     if selected is None:
+        available_dates = [item["date"] for item in result["forecasts"]]
         raise HTTPException(
             status_code=400,
             detail={
                 "message": "Date is outside the available forecast range.",
-                "available_dates": [f["date"] for f in result["forecasts"]],
+                "available_dates": available_dates,
             },
         )
+    return selected
+
+
+def build_response(result: dict, selected: dict) -> dict:
     return {
         "model": result["model"],
         "unit": result["unit"],
@@ -131,3 +101,39 @@ def get_forecast(date: str = Query(..., description="Date in YYYY-MM-DD format")
         "forecast_solar_energy_kwh": selected.get("forecast_solar_energy_kwh"),
         "difference_kwh": selected.get("difference_kwh"),
     }
+
+
+@app.get("/health", tags=["forecasting"])
+def health():
+    return {
+        "status": "ok",
+        "model": predictor.model_name,
+        "services": {
+            "forecasting": "available",
+            "assistant": "mounted",
+        },
+    }
+
+
+@app.get("/forecasts", tags=["forecasting"])
+def get_forecasts(days: int = Query(default=7, ge=1, le=7)):
+    """Return several days of forecasts (used by the website and assistant)."""
+    return get_forecast_data(days=days)
+
+
+@app.get("/forecast", tags=["forecasting"])
+def get_forecast(
+    date: str = Query(..., description="Date format: YYYY-MM-DD"),
+):
+    """Return the prediction for one future date."""
+    requested_date = parse_date(date)
+    validate_future_date(requested_date)
+    result = get_forecast_data(days=7)
+    selected = find_forecast(result, requested_date)
+    return build_response(result, selected)
+
+
+# Serve the frontend from the same origin. Keep this mount last so it does not
+# intercept /health, /forecast, /forecasts, /assistant/*, or /docs.
+if WEB_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(WEB_DIR), html=True), name="web")

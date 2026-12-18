@@ -1,7 +1,5 @@
-const FORECAST_API = "http://localhost:8000";
-const ASSISTANT_API = "http://localhost:8001";
-
-// Shown only while the forecast API is unreachable.
+// The website is served by FastAPI, so use same-origin API paths.
+// This also works after deployment; do not use localhost URLs here.
 const sampleDays = [
   { date: "2026-11-09", predicted_energy_kwh: 8.4, forecast_solar_energy_kwh: 7.9 },
   { date: "2026-11-10", predicted_energy_kwh: 11.2, forecast_solar_energy_kwh: 10.6 },
@@ -80,10 +78,10 @@ function formatKwh(value) {
 }
 
 function isoDate(offsetDays) {
-  const d = new Date();
-  d.setDate(d.getDate() + offsetDays);
+  const date = new Date();
+  date.setDate(date.getDate() + offsetDays);
   const pad = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function selectedDay() {
@@ -91,13 +89,11 @@ function selectedDay() {
 }
 
 function firstLabel() {
-  if (!isLive) return "Today"; // sample data
-  // The API only forecasts from tomorrow onwards.
+  if (!isLive) return "Sample";
   const first = forecast.days[0].date;
   return first === isoDate(1) ? "Tomorrow" : formatShort(first);
 }
 
-// If your API returns different field names, change them here (one place).
 function toDay(entry) {
   return {
     date: entry.date,
@@ -108,14 +104,13 @@ function toDay(entry) {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// One request for all 7 days.
 async function fetchForecasts() {
-  const res = await fetch(`${FORECAST_API}/forecasts?days=7`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json();
+  const response = await fetch("/forecasts?days=7");
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data = await response.json();
   const days = (data.forecasts || []).map(toDay);
-  if (days.length === 0 || days.some((d) => typeof d.predicted_energy_kwh !== "number")) {
-    throw new Error("unexpected response");
+  if (days.length === 0 || days.some((day) => typeof day.predicted_energy_kwh !== "number")) {
+    throw new Error("Unexpected forecast response");
   }
   return days;
 }
@@ -127,8 +122,8 @@ async function loadForecast() {
       selectedIndex = 0;
       isLive = true;
       return true;
-    } catch (err) {
-      console.warn("Forecast request failed:", err.message);
+    } catch (error) {
+      console.warn("Forecast request failed:", error.message);
       if (attempt < 2) await wait(800 * (attempt + 1));
     }
   }
@@ -137,8 +132,8 @@ async function loadForecast() {
 
 async function checkAssistant() {
   try {
-    const res = await fetch(`${ASSISTANT_API}/health`);
-    statusPill.textContent = res.ok ? "Connected" : "Not connected";
+    const response = await fetch("/assistant/health");
+    statusPill.textContent = response.ok ? "Connected" : "Not connected";
   } catch {
     statusPill.textContent = "Not connected";
   }
@@ -261,24 +256,28 @@ async function sendMessage(text) {
   renderTranscript();
 
   try {
-    const res = await fetch(`${ASSISTANT_API}/chat`, {
+    const response = await fetch("/assistant/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         message: cleaned,
         selected_date: isLive ? selectedDay().date : null,
         days: isLive
-          ? forecast.days.map((d) => ({ date: d.date, kwh: d.predicted_energy_kwh }))
+          ? forecast.days.map((day) => ({
+              date: day.date,
+              kwh: day.predicted_energy_kwh,
+            }))
           : [],
       }),
     });
-    if (!res.ok) throw new Error(String(res.status));
-    const data = await res.json();
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
     pending.text = data.answer;
     statusPill.textContent = "Connected";
-  } catch {
-    pending.text = "I can't reach the assistant right now. Check that it is running on port 8001.";
+  } catch (error) {
+    pending.text = "I can't reach the assistant right now. Check that the assistant and its LLM service are available.";
     statusPill.textContent = "Not connected";
+    console.error("Assistant request failed:", error);
   }
 
   busy = false;
@@ -294,7 +293,7 @@ async function init() {
   renderSettings();
   renderSuggestions();
   renderTranscript();
-  renderForecast(); // sample data first, so the page is never empty
+  renderForecast();
   checkAssistant();
   if (await loadForecast()) renderForecast();
 }

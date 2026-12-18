@@ -1,19 +1,9 @@
-from typing import Optional
-
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from chat import MODEL, ask
+from assistant.chat import MODEL, ask
 
-app = FastAPI(title="Solar assistant")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5500", "http://127.0.0.1:5500"],
-    allow_methods=["GET", "POST"],
-    allow_headers=["*"],
-)
+router = APIRouter(prefix="/assistant", tags=["assistant"])
 
 
 class DayValue(BaseModel):
@@ -23,16 +13,22 @@ class DayValue(BaseModel):
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=500)
-    selected_date: Optional[str] = None
+    selected_date: str | None = None
     days: list[DayValue] = Field(default_factory=list, max_length=14)
 
 
-@app.get("/health")
-def health():
+@router.get("/health")
+def assistant_health():
     return {"status": "ok", "model": MODEL}
 
 
-@app.post("/chat")
+@router.post("/chat")
 def chat(req: ChatRequest):
-    days = [d.model_dump() for d in req.days]
-    return {"answer": ask(req.message, req.selected_date, days)}
+    days = [day.model_dump() for day in req.days]
+    return {
+        "answer": ask(
+            req.message,
+            selected_date=req.selected_date,
+            days=days,
+        )
+    }
