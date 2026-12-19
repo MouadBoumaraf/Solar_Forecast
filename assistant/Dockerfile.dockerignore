@@ -1,0 +1,13 @@
+# Used only when building assistant/Dockerfile. The root .dockerignore is not used for this build.
+.git
+.venv
+**/__pycache__
+**/.rag_cache
+data/
+models/
+results/
+Training/
+Forecasting/
+api/
+web/
+tests/

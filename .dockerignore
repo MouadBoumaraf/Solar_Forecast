@@ -1,8 +1,18 @@
-.git/
-.venv/
-venv/
-__pycache__/
+# Used when building the forecast API image (the Dockerfile in the project root)
+.git
+.gitignore
+.venv
+venv
+**/__pycache__
 *.pyc
-.cache/
-.pytest_cache/
-.ipynb_checkpoints/
+.env
+.env.example
+**/.rag_cache
+
+# Other parts of the project. They are not part of the forecast API image.
+tests/
+docker-compose.yml
+start.bat
+stop.bat
+README.md
+*.png

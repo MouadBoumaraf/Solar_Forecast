@@ -1,0 +1,76 @@
+FAIL  What does RMSE mean?
+      cause: the right document was found, but the answer lacks the expected facts
+      expected source: model_and_evaluation.md | found: ['forecasting_basics.md', 'model_and_evaluation.md', 'model_and_evaluation.md', 'future_work.md'] | best similarity: 0.77
+      missing facts: ['large errors']
+      grounding: {'evidence': 'RMSE (Root Mean Squared Error) also measures prediction errors, but it penalizes large errors more s', 'supported': True, 'answers_question': True, 'needs_reason': False, 'ask_for_day': False}
+      answer: 'RMSE stands for Root Mean Squared Error.\n\nSources: forecasting_basics.md > What do MAE and RMSE measure?; model_and_evaluation.md > What do MAE and RMSE mean?; model_and_evaluation.md > How were the baselines and models compared?'
+
+FAIL  Which weather inputs does the model use?
+      cause: the right document was found, but the answer lacks the expected facts
+      expected source: data.md | found: ['forecasting_basics.md', 'data.md', 'model_training.md', 'forecasting_basics.md'] | best similarity: 0.73
+      missing facts: ['cloud']
+      grounding: {'evidence': 'Open-Meteo ERA5: historical hourly weather. It is used as model input for training.', 'supported': True, 'answers_question': True, 'needs_reason': False, 'ask_for_day': False}
+      answer: 'The model uses 13 daily weather and date features as inputs.\n\nSources: forecasting_basics.md > What is a regression model?; data.md > Which data sources are used?; model_training.md > What is the model trained to predict?'
+
+FAIL  What happens if I ask for today's forecast?
+      cause: the right document was found, but the answer lacks the expected facts
+      expected source: assistant.md | found: ['assistant.md', 'decisions.md', 'api_and_docker.md', 'limitations.md'] | best similarity: 0.76
+      missing facts: ['tomorrow']
+      grounding: {'evidence': 'If it contains “this day” and a day is selected on the page, the forecast for the selected day is gi', 'supported': True, 'answers_question': False, 'needs_reason': False, 'ask_for_day': True}
+      answer: 'There is no forecast for today.\n\nSources: assistant.md > How does the assistant handle a forecast question?; decisions.md > Why is a message a forecast question only when Python finds a day?; api_and_docker.md > How does the forecast API handle caching and errors?'
+
+FAIL  What went wrong with the first date solution?
+      cause: the right document was found, but the answer lacks the expected facts
+      expected source: problems_and_lessons.md | found: ['problems_and_lessons.md', 'problems_and_lessons.md', 'decisions.md', 'problems_and_lessons.md'] | best similarity: 0.69
+      missing facts: ['6']
+      grounding: {'evidence': 'The first version let the small model (llama3.2:3b) choose the date itself, using a date table in th', 'supported': True, 'answers_question': True, 'needs_reason': False, 'ask_for_day': False}
+      answer: 'The first date solution failed because the small model (llama3.2:3b) chose the date itself, using a date table in the prompt, and had trouble with phrases like "after tomorrow" and "in 3 days", returning incorrect or no dates.\n\nSources: problems_and_lessons.md > What was the problem with the assista'
+
+FAIL  What lessons were learned from the date problem?
+      cause: the right document was found, but the answer lacks the expected facts
+      expected source: problems_and_lessons.md | found: ['problems_and_lessons.md', 'problems_and_lessons.md', 'problems_and_lessons.md', 'problems_and_lessons.md'] | best similarity: 0.76
+      missing facts: ['test']
+      grounding: {'evidence': 'Small language models are weak at date arithmetic. Let code do exact work and let the model handle o', 'supported': True, 'answers_question': True, 'needs_reason': False, 'ask_for_day': False}
+      answer: "Small language models are weak at date arithmetic. Let code do exact work and let the model handle only the language.\n\nSources: problems_and_lessons.md > Problems and lessons; problems_and_lessons.md > What was the problem with the assistant's date understanding, and how was it solved?; problems_and"
+
+FAIL  what xgboost plans do u have
+      cause: the right document was found, but the model said it does not know
+      expected source: future_work.md | found: ['future_work.md', 'decisions.md', 'decisions.md', 'decisions.md'] | best similarity: 0.62
+      missing facts: ['XGBoost']
+      grounding: {'evidence': '', 'supported': False, 'answers_question': False, 'needs_reason': False, 'ask_for_day': False}
+      answer: "I don't know. That is not in the project documents."
+
+FAIL  What is the difference between the best baseline and the selected model?
+      cause: the right document was found, but the answer lacks the expected facts
+      expected source: model_and_evaluation.md | found: ['model_and_evaluation.md', 'decisions.md', 'model_and_evaluation.md', 'model_and_evaluation.md'] | best similarity: 0.77
+      missing facts: ['2.514']
+      grounding: {'evidence': 'The cloud rule baseline had an MAE of 4.75 kWh/day, and HistGradientBoosting reduced the MAE by abou', 'supported': True, 'answers_question': True, 'needs_reason': False, 'ask_for_day': False}
+      answer: 'The cloud rule baseline had an MAE of 4.75 kWh/day, while the selected model, HistGradientBoosting, reduced this value by about 47.1%.\n\nSources: model_and_evaluation.md > Which model was selected and how much better is it?; decisions.md > Why were baselines evaluated before the machine learning mode'
+
+FAIL  Why was the whole day removed when the output was zero in daylight?
+      cause: the right document was found, but the answer lacks the expected facts
+      expected source: decisions.md | found: ['decisions.md', 'data_preparation.md', 'problems_and_lessons.md', 'future_work.md'] | best similarity: 0.88
+      missing facts: ['266']
+      grounding: {'evidence': 'Decision: if the sun elevation was above 3° but the recorded output was zero, the whole day is treat', 'supported': True, 'answers_question': True, 'needs_reason': True, 'ask_for_day': False}
+      answer: 'The whole day was removed because the PVGIS record was wrong, indicating zero output in the middle of the day when the sun elevation was above 3°.\n\nSources: decisions.md > Why is a whole day removed when the output is zero during daylight?; data_preparation.md > How are days with zero output handled'
+
+FAIL  Why does the project use Docker Compose?
+      cause: the right document was found, but the answer lacks the expected facts
+      expected source: decisions.md | found: ['decisions.md', 'run_the_project.md', 'run_the_project.md', 'run_the_project.md'] | best similarity: 0.83
+      missing facts: ['one command']
+      grounding: {'evidence': 'Why this option: the project consists of several programs: the API with the assistant, the language ', 'supported': True, 'answers_question': True, 'needs_reason': True, 'ask_for_day': False}
+      answer: 'The project uses Docker Compose because it consists of several programs and a language model of several gigabytes, making it impractical to put everything into a single executable file.\n\nSources: decisions.md > Why does the project run with Docker Compose?; run_the_project.md > How do I use a differ'
+
+FAIL  Why were baselines evaluated first?
+      cause: the right document was found, but the answer lacks the expected facts
+      expected source: decisions.md | found: ['decisions.md', 'model_and_evaluation.md', 'forecasting_basics.md', 'model_training.md'] | best similarity: 0.81
+      missing facts: ['4.75']
+      grounding: {'evidence': 'Why were baselines evaluated before the machine learning models? \n\n Decision: three simple baselines', 'supported': True, 'answers_question': True, 'needs_reason': True, 'ask_for_day': False}
+      answer: 'Baselines were evaluated first because they show whether machine learning improves on straightforward approaches.\n\nSources: decisions.md > Why were baselines evaluated before the machine learning models?; model_and_evaluation.md > How were the baselines and models compared?; forecasting_basics.md > '
+
+
+Answers: 68/78 passed
+    9  the right document was found, but the answer lacks the expected facts
+    1  the right document was found, but the model said it does not know
+
+limit: 0.35

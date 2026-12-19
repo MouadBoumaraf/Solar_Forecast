@@ -1,7 +1,7 @@
 # Data preparation
 
 Summary: How the hourly data becomes one row per day, how invalid days are removed, and how the date becomes model input.
-Last updated: 2026-12-16
+Last updated: 2026-12-19
 
 ## How are the different timestamp formats handled?
 

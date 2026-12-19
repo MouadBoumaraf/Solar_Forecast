@@ -1,7 +1,7 @@
 # Forecasting API and Docker
 
 Summary: How the forecast is produced, the API endpoints, and how to run the API with Docker.
-Last updated: 2026-12-16
+Last updated: 2026-12-19
 
 ## How is a forecast produced?
 
@@ -10,9 +10,9 @@ Last updated: 2026-12-16
 3. The trained model (`models/model.joblib`) predicts the daily energy in kWh per day.
 4. Where an estimate is available, the API also compares the prediction with Forecast.Solar.
 
-The code for this is in the `Forecasting` folder: `open_meteo_client.py`, `prepare_forecast_inputs.py`, `solar_energy_predictor.py` and `forecast_solar_client.py`. The API itself is in `api/main.py` and is built with FastAPI.
+The code for this is in the `Forecasting` folder: `open_meteo_client.py`, `prepare_forecast_inputs.py`, `solar_energy_predictor.py` and `forecast_solar_client.py`. The API itself is in `api/main.py` and is built with FastAPI. The chat assistant is a FastAPI router from the `assistant` package that is included in the same application (see assistant.md).
 
-<!-- TODO (author): which file does which step? what is the .cache folder used for? -->
+<!-- TODO (author): which file does which step? what is the .cache folder used for? what is the path of the assistant chat endpoint in the API? -->
 
 ## What endpoints does the forecasting API have?
 
@@ -46,6 +46,8 @@ docker run --name solar-forecast -p 8000:8000 mouadboumaraf/solar-forecast-api:1
 ```
 
 Then open http://localhost:8000/docs.
+
+The whole project, including the assistant and the web page, is started with Docker Compose. This is described in run_the_project.md.
 
 ## What is the structure of the repository?
 

@@ -1,7 +1,7 @@
 # Project overview
 
 Summary: Solar Forecast is a machine learning application that predicts the daily energy production of an imaginary solar system at the FH3 building in Hagenberg, Austria.
-Last updated: 2026-12-16
+Last updated: 2026-12-19
 
 ## What is Solar Forecast?
 
@@ -24,6 +24,7 @@ The project is a learning project. Its goal is to build a solar forecasting appl
 
 - Training: prepares the data, compares baselines and models, and trains the final model.
 - Forecasting: gets weather forecasts and turns them into model inputs.
-- API: a FastAPI service that returns the predicted energy for a future date.
-- Docker: the API and the trained model are packaged as a Docker image.
-- Assistant: a chat assistant that answers questions about the forecasts and the project, using a local language model.
+- API: a FastAPI service that returns the predicted energy for the next days, up to 7 days ahead.
+- Docker: the API and the trained model are packaged as a Docker image, and Docker Compose starts the whole project with one command.
+- Web page: shows the forecast for the next days as a chart and has a chat window.
+- Assistant: a chat assistant that answers forecast questions and questions about the project, using a local language model. For project questions it searches the documents in the `docs` folder (RAG).

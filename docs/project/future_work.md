@@ -1,7 +1,7 @@
 # Future work
 
 Summary: Everything that is planned but not done yet, including experiments for better forecasts and improvements to the application and the assistant.
-Last updated: 2026-12-16
+Last updated: 2026-12-19
 
 Nothing in this file has been implemented yet. These are planned experiments and ideas. Their effect has to be measured by evaluation before they count as improvements.
 
@@ -70,14 +70,21 @@ A new model should be checked on these questions:
 4. Does the accuracy drop at longer forecast horizons?
 5. Does the new model generalize to previously unseen dates?
 
+## Planned experiment (not done yet): improve the document search of the assistant
+
+The document search (RAG) works, and its quality is measured with a scored list of test questions. Experiments that could be measured with the same list:
+
+- Compare different chunk sizes and different numbers of retrieved chunks.
+- Add a reranking step that reorders the retrieved chunks.
+- Rewrite follow-up questions into complete questions before searching.
+- Compare other embedding models and other language models.
+
 ## Planned improvements to the application and the assistant (not done yet)
 
 - Better data preparation and better data quality.
-- A user interface to show forecasts and interact with the application.
-- Retrieval-augmented generation (RAG) over several documents for the assistant's project questions, tested with a scored question list.
 - Chat memory, so follow-up questions such as "and the day after that?" work.
 - Explanations of why a specific day has a high or low forecast. This needs the API to return the weather behind each prediction.
-- Protection of the assistant and the application against attacks such as prompt injection.
+- More thorough tests of the assistant against attacks such as prompt injection, and further protection if the tests find weaknesses.
 
 ## Useful references for the experiments
 

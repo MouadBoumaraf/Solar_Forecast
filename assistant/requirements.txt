@@ -1,0 +1,6 @@
+fastapi>=0.115
+uvicorn>=0.30
+ollama>=0.4
+pydantic>=2.7
+requests>=2.31
+tzdata

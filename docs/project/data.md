@@ -1,7 +1,7 @@
 # Data
 
 Summary: Where the data comes from, what the target is, and what the 13 daily model inputs are.
-Last updated: 2026-12-16
+Last updated: 2026-12-19
 
 ## Which data sources are used?
 

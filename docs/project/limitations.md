@@ -1,7 +1,7 @@
 # Limitations
 
 Summary: What the forecasting and the chat assistant cannot do yet.
-Last updated: 2026-12-16
+Last updated: 2026-12-19
 
 ## What are the limitations of the forecasting?
 
@@ -17,5 +17,7 @@ Last updated: 2026-12-16
 - The assistant cannot explain why a specific day has a high or low forecast. The API returns only the predicted number, not the weather behind it.
 - Questions with unusual date wording get "which day do you mean?" instead of a forecast.
 - A small language model can still guess when it answers project questions.
+- A question that contains a day is treated as a forecast question, even when it is about the model, for example "was the model accurate yesterday?".
+- The document search needs a minimum similarity value that has to be tuned with the test questions. A value that is too high makes the assistant say it does not know too often, and a value that is too low lets unrelated text through.
 
 Planned improvements are listed in future_work.md.

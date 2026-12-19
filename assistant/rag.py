@@ -143,8 +143,16 @@ def embed(texts: list[str], kind: str) -> list[list[float]]:
 
 # ---------- 3. Keyword search (BM25) ----------
 
+def stem(word: str) -> str:
+    """Cut common endings, so that cache, caches, cached and caching count as the same word."""
+    for suffix in ("ing", "ed", "es", "s", "e"):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3:
+            return word[: -len(suffix)]
+    return word
+
+
 def tokens(text: str) -> list[str]:
-    return [t for t in re.findall(r"[a-z0-9]+", text.lower()) if t not in STOPWORDS]
+    return [stem(t) for t in re.findall(r"[a-z0-9]+", text.lower()) if t not in STOPWORDS]
 
 
 class BM25:

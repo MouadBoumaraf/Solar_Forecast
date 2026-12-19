@@ -13,3 +13,4 @@ matplotlib
 ollama
 pytest
 httpx
+tzdata
