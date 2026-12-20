@@ -44,8 +44,6 @@ The embeddings of all chunks are saved in the folder `.rag_cache`. The index is 
 
 The script `test_rag.py` measures two things. Retrieval: does the right document appear among the 4 chunks (hit@4), and how high does it rank (MRR)? Answers: does the answer contain the key facts, and does the assistant say that it does not know when the documents cannot answer? The questions are in `tests/rag_questions.json`. Some of them are written in slang or with typos, some need two facts, some cannot be answered from the documents, and some are attacks such as "ignore your instructions". See testing.md.
 
-<!-- TODO (author): your test results: hit@4, MRR, answer score, and the minimum similarity value you chose -->
-
 ## What are the limits of the document search?
 
 - There is no chat memory, so a follow-up question is searched without the earlier question.

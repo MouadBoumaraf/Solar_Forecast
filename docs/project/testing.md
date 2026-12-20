@@ -22,8 +22,6 @@ The script `test_rag.py` uses the questions in `tests/rag_questions.json`. Every
 
 The search metrics are hit@4, the share of questions for which the right document is among the 4 chunks found, and MRR, which shows how high the right document ranks. The script also prints the lowest similarity of answerable questions and the highest similarity of questions that cannot be answered, which helps to choose the minimum similarity value.
 
-<!-- TODO (author): your test results -->
-
 ## What do the tests not cover?
 
 The answer test checks that key facts are present, but not that wrong numbers are absent. The date test checks the days only. There is no automated test of the whole web page.

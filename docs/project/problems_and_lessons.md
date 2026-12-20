@@ -33,8 +33,6 @@ Two further problems were found:
 - Module not found: the container stopped with `ModuleNotFoundError: No module named 'assistant'`. The import path of the program running inside the container was different from the one used on the local computer, and the `assistant` folder was not available in the image of the forecast API. Solution: make the `assistant` package part of the image, make sure `.dockerignore` does not exclude it, and set the Python path correctly.
 - Model not found: the document search stopped with the error `model 'nomic-embed-text' not found`. The embedding model had not been downloaded. Solution: `ollama pull nomic-embed-text`.
 
-<!-- TODO (author): describe in your own words how the module-not-found problem was finally solved -->
-
 ## What problems occurred in the forecast API and the web page?
 
 - Cache setting in the wrong place: the line `CACHE_TTL = 600` was indented inside a function. The first request worked, and the second request crashed with the error `name 'CACHE_TTL' is not defined`. Solution: define the setting at the top of the file.

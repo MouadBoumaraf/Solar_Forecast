@@ -13,13 +13,9 @@ docker compose up --build
 
 The forecast API and its interactive documentation are then available at http://localhost:8000/docs.
 
-<!-- TODO (author): the address of the web page, the other services in docker-compose.yml, and whether start.bat and stop.bat exist -->
-
 ## What happens on the first start?
 
 The language models must be available in Ollama: the chat model (llama3.2:3b by default) and the embedding model (nomic-embed-text). The first download takes several minutes. The assistant indexes the documents once, and keeps the index until a document or the embedding model changes.
-
-<!-- TODO (author): does docker compose download the models automatically? -->
 
 ## How do I stop the project?
 

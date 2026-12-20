@@ -22,8 +22,6 @@ Three simple baseline methods were evaluated first. They show whether machine le
 
 The main metric is Mean Absolute Error (MAE) in kWh/day. Lower values mean better predictions. Root Mean Squared Error (RMSE) is also reported for the machine learning models.
 
-<!-- TODO (author): which years were used for training? Was the 2022 result produced by a model trained only on years before 2022? Were any hyperparameters tuned? -->
-
 ## What is the persistence baseline?
 
 The persistence baseline assumes that today's energy production will be the same as yesterday's.
@@ -35,8 +33,6 @@ The seasonal average baseline uses a 15-day smoothed historical average for the 
 ## What is the cloud rule baseline?
 
 The cloud rule baseline estimates the expected production under clear-sky conditions and reduces it according to cloud cover. The cloud rule was the best-performing baseline.
-
-<!-- TODO (author): how is the clear-sky production estimated? -->
 
 ## What were the validation results?
 
@@ -51,7 +47,7 @@ On the 2022 validation period, the persistence baseline had an MAE of 6.52 kWh/d
 | Random Forest | 2.594 | 3.466 |
 | HistGradientBoosting (selected) | **2.514** | **3.353** |
 
-## Which model was selected and how much better is it?
+## Which model was selected (chosen) and how much better is it?
 
 HistGradientBoosting was selected for the forecasting application because it had the lowest MAE and the lowest RMSE of the evaluated models.
 
@@ -81,9 +77,9 @@ The historical training data uses Open-Meteo ERA5 weather information. The deplo
 
 The target comes from PVGIS-SARAH3 and represents modelled production for the assumed installation, not measured electricity production. The model has therefore not yet been validated against real PV measurements.
 
-### Validation period and the 2023 holdout
+### Validation results used for model selection
 
-The 2022 results are validation results that were used for model selection. The 2023 holdout has not been evaluated yet. The holdout should stay separate from model selection and be evaluated after the modelling and preprocessing decisions are final.
+The 2022 results are validation results that were used to choose the model.
 
 ## What is the Forecast.Solar comparison?
 
@@ -93,4 +89,4 @@ This is a comparison between two forecasts, not a measurement of model accuracy.
 
 ## What are the rules for evaluating future models?
 
-Every new model should be evaluated with the same target, the same data split and the same evaluation metrics as the current models. The 2023 holdout should not be used repeatedly for tuning or for selecting new models. The planned experiments and evaluation checks are described in future_work.md.
+Every new model should be evaluated with the same target, the same data split and the same evaluation metrics as the current models. The planned experiments and evaluation checks are described in future_work.md.

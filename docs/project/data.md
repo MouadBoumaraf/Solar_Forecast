@@ -16,7 +16,9 @@ The historical dataset covers 2005 to 2023. It has 6,939 calendar days before qu
 
 The target is the daily energy production in kWh per day. It is calculated from the hourly PVGIS power output.
 
-## What are the 13 daily input features?
+## What are the 13 daily input features of the model (the weather inputs)?
+
+The model uses these 13 weather and date inputs: air temperature, relative humidity, total cloud cover and cloud cover at low, middle and high levels, wind speed, shortwave, direct and diffuse radiation, global tilted irradiance, and the day of the year as sine and cosine.
 
 | Feature | Meaning |
 |---|---|
@@ -32,6 +34,3 @@ The target is the daily energy production in kWh per day. It is calculated from 
 | doy_sin, doy_cos | Day of the year as sine and cosine, so the model sees the annual cycle |
 
 How the hourly values are turned into these daily values, and how invalid days are removed, is described in data_preparation.md.
-
-<!-- TODO (author): which years are used for training, validation and test? how many days are left after cleaning? -->
-

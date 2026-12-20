@@ -37,7 +37,6 @@ Last updated: 2026-12-19
 - MAE: mean absolute error, the average size of the errors.
 - RMSE: root mean squared error, which weighs large errors more.
 - Validation: the data used to compare and choose models, here the year 2022.
-- Holdout: data kept for the final test, here the year 2023.
 - Overfitting: learning the training data too closely, so that new data is predicted worse.
 - Data leakage: using information that would not be available in real use.
 

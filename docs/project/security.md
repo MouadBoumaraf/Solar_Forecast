@@ -17,5 +17,3 @@ Last updated: 2026-12-19
 - There is no login and no rate limit.
 - Protection against prompt injection depends on the instruction to the model. A small model can still follow instructions that it should ignore. The test questions contain a few attacks, and further tests are planned.
 - The answers of the model are not filtered.
-
-<!-- TODO (author): any other protection you added, for example in the Docker image -->

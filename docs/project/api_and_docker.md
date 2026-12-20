@@ -12,8 +12,6 @@ Last updated: 2026-12-19
 
 The code for this is in the `Forecasting` folder: `open_meteo_client.py`, `prepare_forecast_inputs.py`, `solar_energy_predictor.py` and `forecast_solar_client.py`. The API itself is in `api/main.py` and is built with FastAPI. The chat assistant is a FastAPI router from the `assistant` package that is included in the same application (see assistant.md).
 
-<!-- TODO (author): which file does which step? what is the .cache folder used for? what is the path of the assistant chat endpoint in the API? -->
-
 ## What endpoints does the forecasting API have?
 
 | Method | Endpoint | Description |
@@ -23,9 +21,9 @@ The code for this is in the `Forecasting` folder: `open_meteo_client.py`, `prepa
 
 The response contains the model name, the unit, the Forecast.Solar comparison source and status, and a list called `forecasts` with one entry per day. Each entry contains the date and the predicted energy in kWh per day and, when available, the Forecast.Solar estimate and the absolute difference between the two estimates. Interactive API documentation is available at `/docs`.
 
-## How does the forecast API handle caching and errors?
+## How long does the forecast API cache the forecasts, and what happens when it fails?
 
-The API keeps the forecast result in memory for 10 minutes, and only for the current day, so repeated requests do not call the weather service again. If the weather forecast cannot be retrieved, the API returns the error 502 with the message "Could not retrieve weather forecast data."
+The API caches the forecasts. Forecasts are cached for 10 minutes: the API keeps the forecast result in memory for 10 minutes, and only for the current day, so repeated requests do not call the weather service again. If the weather forecast cannot be retrieved, the API returns the error 502 with the message "Could not retrieve weather forecast data."
 
 ## How is the API run with Docker?
 

@@ -7,8 +7,6 @@ Last updated: 2026-12-19
 
 The PVGIS and Open-Meteo source files use different timestamp formats. All timestamps are converted to UTC datetimes before the datasets are joined. This way every hour of PVGIS output is matched with the weather of the same hour.
 
-<!-- TODO (author): which format does each source use? which timezone defines a "day" (UTC or Vienna)? -->
-
 ## How is hourly data changed into daily data?
 
 All source data is hourly, but the model predicts one value per day. The hourly data is aggregated into one row per day. Each column is either summed or averaged, depending on what it measures.
@@ -31,16 +29,11 @@ The day of the year is turned into two features, doy_sin and doy_cos, using the 
 
 Both functions are needed. Sine alone gives the same value for two different days of the year. Together, sine and cosine give each day its own point on the circle. This gives the model the annual cycle, which strongly affects solar energy.
 
-<!-- TODO (author): the exact formula (divide by 365? 366?) -->
-
-
 ## How are days with zero output handled?
 
 Zero output at night is normal. Zero output in the middle of the day is not, because it means the PVGIS record is wrong. So the data was checked using the sun elevation (the angle of the sun above the horizon). If the sun was above 3° but the recorded output was zero, the whole day was treated as invalid and removed.
 
 This removed 266 days, about 3.8% of the 6,939 calendar days.
-
-<!-- TODO (author): where does the sun elevation come from? why 3 degrees? was this check done before the daily aggregation? were any other days removed? are there missing values? -->
 
 ## How are live forecasts prepared?
 

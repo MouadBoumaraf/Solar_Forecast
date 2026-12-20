@@ -11,8 +11,6 @@ The assistant answers two kinds of questions: forecast questions ("what is the f
 
 The assistant is a FastAPI router in the `assistant` package. The main API (`api/main.py`) includes this router, so the forecast API and the assistant run as one application. The web page sends the chat messages to it.
 
-<!-- TODO (author): what is the path of the chat endpoint? on which port does the page reach it? -->
-
 ## Why does the language model not calculate dates?
 
 A small language model is unreliable at date arithmetic. So the work is split. Python finds the day and calculates the date. The language model only cleans up the wording, for example slang and typos. Python also writes the numbers into the answer, so the model cannot change or invent a forecast value. The reasons are described in decisions.md.
@@ -31,6 +29,14 @@ If the message names no day, the question goes to the project-question path. If 
 ## How does the assistant handle a project question?
 
 A message without a day is a project question. The assistant searches the markdown documents in the `docs` folder, takes the best matching pieces and gives them to the language model. The model must answer only from these pieces and say that it does not know if the answer is not there. It must never state a forecast number. If someone wants a forecast but names no day, the assistant asks which day. The sources of the answer are shown under it. The search is described in rag_system.md.
+
+## Does the assistant remember earlier messages?
+
+No. The assistant has no memory of the conversation. Every message is answered on its own, so a follow-up question such as "and the day after that?" does not work.
+
+## Does the assistant remember earlier messages?
+
+No. The assistant has no memory of the conversation. Every message is answered on its own, so a follow-up question such as "and the day after that?" does not work.
 
 ## What does the chat endpoint accept?
 

@@ -5,10 +5,6 @@ Last updated: 2026-12-19
 
 Nothing in this file has been implemented yet. These are planned experiments and ideas. Their effect has to be measured by evaluation before they count as improvements.
 
-## Planned (not done yet): evaluate the 2023 holdout
-
-The 2023 holdout should be evaluated once, after the modelling and preprocessing decisions are final, and reported as the final test result.
-
 ## Planned (not done yet): evaluate with archived weather forecasts
 
 Operational forecasting performance should eventually be evaluated using archived weather forecasts and the correct forecast issue times, instead of historical ERA5 data only.

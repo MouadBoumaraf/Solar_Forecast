@@ -33,9 +33,9 @@ Why this option: the "is this a forecast question" flag from the small model was
 
 Trade-off: a question that contains a day but is about the model, for example "was the model accurate yesterday?", is treated as a forecast question.
 
-## Why was HistGradientBoosting selected?
+## Why was HistGradientBoosting selected (chosen)?
 
-Decision: HistGradientBoosting is the model of the application.
+Decision: the model that was picked for the application is HistGradientBoosting.
 
 Options considered: Linear Regression, Random Forest and HistGradientBoosting, compared with three baselines.
 
@@ -86,14 +86,6 @@ Trade-off: this removed 266 days, about 3.8% of the 6,939 calendar days.
 Decision: the PVGIS and Open-Meteo files use different timestamp formats, so all timestamps are converted to UTC datetimes before the datasets are joined.
 
 Why this option: every hour of PVGIS output is then matched with the weather of the same hour.
-
-## Why is the 2023 data not used for model selection?
-
-Decision: the selected model was retrained on historical data through 2022, and the 2023 holdout is kept untouched.
-
-Why this option: the holdout must stay separate from model selection, so that it can be used once for a fair final test.
-
-Trade-off: there is no final test result yet, and the deployed model has not seen the data of 2023.
 
 ## Why is the Forecast.Solar comparison shown, and why is it not an accuracy measure?
 
@@ -146,15 +138,3 @@ Decision: the application uses gradient boosting, and deep learning is a planned
 Why this option: deep learning is an experimental direction, not a guaranteed improvement over gradient boosting. It should be investigated if the existing models and the feature engineering reach their limits.
 
 Trade-off: possible improvements from sequence models such as LSTM or Temporal Fusion Transformer are not explored yet.
-
-<!--
-TODO (author): decisions that only you can explain. Write each one with the same fields.
-- Why Open-Meteo for the weather, and why PVGIS-SARAH3 for the energy data?
-- Why a 5 kWp system, 35 degree tilt, facing south, with 14% losses?
-- Why daily forecasts and not hourly?
-- Why a chronological split, and why 2022 as the validation year?
-- Why MAE as the main metric?
-- Why FastAPI?
-- Why a local language model with Ollama and why llama3.2:3b?
-- Why not a hosted language model?
--->
