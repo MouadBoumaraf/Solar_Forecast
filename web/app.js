@@ -213,6 +213,7 @@ function renderSettings() {
   settings.replaceChildren();
   rows.forEach(([label, value]) => {
     const row = document.createElement("div");
+    if (label === "Location") row.className = "key";
     const term = document.createElement("dt");
     const detail = document.createElement("dd");
     term.textContent = label;
