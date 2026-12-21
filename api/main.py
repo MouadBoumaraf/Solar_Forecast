@@ -36,7 +36,6 @@ app.add_middleware(
 
 predictor = SolarEnergyPredictor()
 
-# Mount the assistant endpoints under /assistant.
 app.include_router(assistant_router)
 
 
